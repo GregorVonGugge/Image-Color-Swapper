@@ -1,4 +1,5 @@
 use rand::prelude::*;
+use std::env;
 const K: usize = 4;
 
 /// Contains all needed information about an image file.
@@ -165,8 +166,8 @@ impl ImageProcessing {
     }
 
     /// Writes out the image::RgbImage value to a new image file.
-    fn create_image_file(&self) {
-       let _ = self.photograph.save("retro_miller.jpg");
+    fn create_image_file(&self, name: &String) {
+       let _ = self.photograph.save(name);
     }
 }
 
@@ -176,7 +177,7 @@ impl ImageProcessing {
 /// * `file_name` - The location of the image to be used for kmeans clustering as a String.
 /// # Returns:
 /// The created ImageProcessing object.
-fn build_proc(file_name: String) -> ImageProcessing {
+fn build_proc(file_name: &String) -> ImageProcessing {
     let photo = image::open(&file_name).expect("File not found.");
     ImageProcessing {
         centroid_labels: vec![0; (photo.height() * photo.width()) as usize],
@@ -188,8 +189,9 @@ fn build_proc(file_name: String) -> ImageProcessing {
 }
 
 fn main() {
-    let mut photo = build_proc(String::from("./miller.JPG"));
+    let args: Vec<String> = env::args().collect();
+    let mut photo = build_proc(&args[1]);
     photo.cluster_batch(10);
     photo.replace_color_with_centroid();
-    photo.create_image_file();
+    photo.create_image_file(&args[2]);
 }
